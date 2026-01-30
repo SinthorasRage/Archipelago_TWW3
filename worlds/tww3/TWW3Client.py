@@ -3,7 +3,7 @@ import Utils
 import asyncio
 import colorama
 import logging
-from .locations_table.settlements import lord_name_to_faction_dict
+from .locations_table.settlements import lord_name_to_faction_dict, faction_name_to_readable
 from .item_tables.items import ItemType
 from .item_tables.progression_table import progression_table
 from .item_tables.filler_item_table import filler_weak_table, filler_strong_table, trap_harmless_table, trap_weak_table, trap_strong_table
@@ -129,7 +129,15 @@ class TWW3Context(CommonContext):
         for key, entry in location_table.items():
             self.locationLookup[entry['name']] = int(key)
         self.playerFaction = lord_name_to_faction_dict[args['slot_data']['PlayerFaction']]
-        logger.info("The Player Faction is: " + self.playerFaction)
+
+        factionReadable = self.playerFaction #In case, somehow, there is no matching key.
+        #Use dictionary to match faction string to a more readable format
+        for key, value in lord_name_to_faction_dict.items():
+            if value == self.playerFaction:
+                factionReadable = faction_name_to_readable[key]
+
+        logger.info("The Player Faction is: " + factionReadable)
+
         self.randitemList = args['slot_data']['Items']
         self.goalNumber = args['slot_data']['DominationGoal']
         self.spheres = args['slot_data']['Spheres']
